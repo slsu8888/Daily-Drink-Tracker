@@ -7,11 +7,13 @@
 
   <!-- PWA & iOS Safari 主畫面設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="我的飲品紀錄" />
-  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
-  <link rel="apple-touch-icon" id="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23007AFF'/%3E%3Cpath d='M90 36 C90 36 52 80 52 108 C52 129 69 146 90 146 C111 146 128 129 128 108 C128 80 90 36 90 36 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link rel="manifest" id="dynamic-manifest" />
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="manifest" href="./manifest.json" />
 
   <style>
     /* ==========================================================================
@@ -361,6 +363,8 @@
 
     .input {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       min-height: 46px;
       padding: 10px 14px;
       border-radius: 12px;
@@ -372,14 +376,30 @@
       transition: border-color 0.15s ease;
     }
 
+    input[type="date"].input,
+    input[type="time"].input {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     .input:focus {
       border-color: var(--accent);
     }
 
     .input-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
+    }
+
+    .input-row > * {
+      min-width: 0;
+    }
+
+    @media (max-width: 420px) {
+      .input-row.stack-mobile {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* ==========================================================================
@@ -722,8 +742,78 @@
 
     .svg-bar-chart {
       width: 100%;
-      height: 170px;
+      height: auto;
       display: block;
+    }
+
+    .chart-bar-group {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .chart-bar-group .bar-fill {
+      transition: opacity 0.15s ease;
+    }
+
+    .svg-bar-chart.has-selection .chart-bar-group:not(.active) .bar-fill {
+      opacity: 0.4;
+    }
+
+    .chart-callout {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .chart-callout.active {
+      color: var(--accent);
+    }
+
+    .donut-seg {
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .donut-svg.has-selection .donut-seg:not(.active) {
+      opacity: 0.35;
+    }
+
+    .donut-seg.active {
+      stroke-width: 30;
+    }
+
+    .date-nav-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-nav-center .date-nav-label {
+      flex: 0 1 auto;
+    }
+
+    .today-pill-btn {
+      padding: 4px 10px;
+      min-height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .today-pill-btn:active {
+      transform: scale(0.95);
     }
 
     /* ==========================================================================
@@ -733,9 +823,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px 12px;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row > div:first-child {
+      min-width: 0;
+      flex: 1 1 160px;
+    }
+
+    .setting-row .segmented {
+      flex-shrink: 0;
     }
 
     .setting-row:last-child {
@@ -751,11 +851,46 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       padding: 10px 12px;
       border-radius: 12px;
       background: var(--bg-input);
       margin-bottom: 8px;
+    }
+
+    .bev-manage-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 140px;
+    }
+
+    .bev-manage-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .inline-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-input-row .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 390px) {
+      .setting-row .segmented {
+        width: 100%;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+      }
     }
 
     .color-picker-input {
@@ -805,16 +940,23 @@
     /* ==========================================================================
        彈出視窗 (Modal / Bottom Sheet) 與提示訊息 (Toast)
        ========================================================================== */
+    body.modal-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
       background: rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 0;
+      overscroll-behavior: contain;
     }
 
     @media (min-width: 520px) {
@@ -836,7 +978,10 @@
       padding: 20px 20px calc(20px + var(--safe-bottom));
       box-shadow: var(--shadow-md);
       max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       animation: slideUp 0.22s ease-out;
     }
 
@@ -873,7 +1018,7 @@
       transform: translateX(-50%) translateY(20px);
       background: var(--text-primary);
       color: var(--bg-surface);
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: var(--radius-pill);
       font-size: 14px;
       font-weight: 600;
@@ -882,13 +1027,177 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       box-shadow: var(--shadow-md);
-      max-width: 90vw;
+      max-width: 92vw;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       text-align: center;
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.show.has-action {
+      pointer-events: auto;
+    }
+
+    .toast-action-btn {
+      padding: 4px 12px;
+      min-height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toast-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ==========================================================================
+       每日飲水目標進度條、色票選擇與排序控制
+       ========================================================================== */
+    .goal-progress-wrap {
+      margin: 14px auto 4px;
+      max-width: 340px;
+      text-align: left;
+    }
+
+    .goal-progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .goal-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .goal-edit-btn:active {
+      transform: scale(0.95);
+    }
+
+    .goal-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      transition: width 0.3s ease, background-color 0.25s ease;
+    }
+
+    .goal-fill.complete {
+      background: var(--success);
+    }
+
+    .goal-badge-done {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .chart-callout {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-callout-jump {
+      padding: 3px 10px;
+      min-height: 26px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chart-callout-jump:active {
+      transform: scale(0.95);
+    }
+
+    .color-swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .color-swatch:active {
+      transform: scale(0.9);
+    }
+
+    .color-swatch.selected {
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+    }
+
+    .order-btn {
+      width: 32px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .order-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .order-btn:not(:disabled):active {
+      transform: scale(0.93);
+    }
+
+    .backup-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .backup-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text-primary);
     }
   </style>
 </head>
@@ -926,6 +1235,17 @@
         <div class="hero-total" id="dash-total">0 oz</div>
         <div class="hero-meta" id="dash-count">今日飲用次數：0 次</div>
 
+        <!-- 每日飲水目標進度 -->
+        <div class="goal-progress-wrap" id="dash-goal-wrap">
+          <div class="goal-progress-header">
+            <span id="dash-goal-text">每日目標：64 oz（0%）</span>
+            <button type="button" class="goal-edit-btn" id="btn-edit-goal-dash">調整目標</button>
+          </div>
+          <div class="goal-track" role="progressbar" id="dash-goal-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="goal-fill" id="dash-goal-fill"></div>
+          </div>
+        </div>
+
         <div class="donut-wrapper" id="dash-donut-container"></div>
         <div class="breakdown-list" id="dash-breakdown"></div>
       </div>
@@ -939,14 +1259,23 @@
         <div class="bev-grid" id="dash-bev-grid"></div>
         <div class="quick-grid" id="dash-quick-grid"></div>
       </div>
+
+      <!-- 今日飲用明細（方便直接檢視／修改／刪除） -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">今日紀錄明細</h2>
+          <span style="font-size: 12px; color: var(--text-secondary);" id="dash-recent-hint">最新紀錄在前</span>
+        </div>
+        <div class="entry-list" id="dash-today-entries"></div>
+      </div>
     </section>
 
     <!-- ==================== 分頁 2：紀錄 (History) ==================== -->
     <section id="view-history" class="view">
-      <div class="segmented full-width" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px;">
-        <button class="segmented-btn active" data-hist-tab="daily">日紀錄</button>
-        <button class="segmented-btn" data-hist-tab="weekly">週摘要</button>
-        <button class="segmented-btn" data-hist-tab="monthly">月摘要</button>
+      <div class="segmented full-width" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px;" role="tablist" aria-label="紀錄檢視切換">
+        <button class="segmented-btn active" data-hist-tab="daily" role="tab" aria-selected="true">日紀錄</button>
+        <button class="segmented-btn" data-hist-tab="weekly" role="tab" aria-selected="false">週摘要</button>
+        <button class="segmented-btn" data-hist-tab="monthly" role="tab" aria-selected="false">月摘要</button>
       </div>
 
       <!-- 日紀錄 + 互動日曆導覽 -->
@@ -954,7 +1283,10 @@
         <div class="card">
           <div class="date-nav">
             <button class="icon-btn" id="cal-prev" aria-label="上個月">&#8249;</button>
-            <div class="date-nav-label" id="cal-month-label">月份</div>
+            <div class="date-nav-center">
+              <div class="date-nav-label" id="cal-month-label">月份</div>
+              <button type="button" class="today-pill-btn" id="cal-today" style="display: none;">今天</button>
+            </div>
             <button class="icon-btn" id="cal-next" aria-label="下個月">&#8250;</button>
           </div>
           <div class="cal-weekdays">
@@ -977,10 +1309,14 @@
         <div class="card">
           <div class="date-nav">
             <button class="icon-btn" id="weekly-prev" aria-label="上一週">&#8249;</button>
-            <div class="date-nav-label" id="weekly-range-label">本週</div>
+            <div class="date-nav-center">
+              <div class="date-nav-label" id="weekly-range-label">本週</div>
+              <button type="button" class="today-pill-btn" id="weekly-today" style="display: none;">本週</button>
+            </div>
             <button class="icon-btn" id="weekly-next" aria-label="下一週">&#8250;</button>
           </div>
           <div class="stats-row" id="weekly-stats"></div>
+          <div class="chart-callout" id="weekly-chart-callout">點擊長條查看當日詳細飲用量</div>
           <div class="svg-bar-chart-wrap" id="weekly-bar-chart"></div>
           <h3 class="card-title" style="margin-bottom: 10px; font-size: 15px;">本週飲品分類統計</h3>
           <div class="breakdown-list" id="weekly-breakdown"></div>
@@ -992,10 +1328,14 @@
         <div class="card">
           <div class="date-nav">
             <button class="icon-btn" id="monthly-prev" aria-label="上個月">&#8249;</button>
-            <div class="date-nav-label" id="monthly-label">本月</div>
+            <div class="date-nav-center">
+              <div class="date-nav-label" id="monthly-label">本月</div>
+              <button type="button" class="today-pill-btn" id="monthly-today" style="display: none;">本月</button>
+            </div>
             <button class="icon-btn" id="monthly-next" aria-label="下個月">&#8250;</button>
           </div>
           <div class="stats-row" id="monthly-stats"></div>
+          <div class="chart-callout" id="monthly-chart-callout">點擊長條查看當日詳細飲用量</div>
           <div class="svg-bar-chart-wrap" id="monthly-bar-chart"></div>
           <h3 class="card-title" style="margin-bottom: 10px; font-size: 15px;">本月飲品分類統計</h3>
           <div class="breakdown-list" id="monthly-breakdown"></div>
@@ -1007,14 +1347,15 @@
     <section id="view-beverages" class="view">
       <div class="section-label">新增自訂飲品</div>
       <div class="card">
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <div class="inline-input-row">
           <input type="color" id="new-bev-color" class="color-picker-input" value="#38BDF8" aria-label="選擇飲品顏色" />
           <input type="text" id="new-bev-name" class="input" placeholder="輸入飲品名稱（例如：拿鐵、氣泡水）" />
           <button class="btn btn-primary" id="btn-add-bev" style="width: auto; padding: 0 18px; flex-shrink: 0;">新增</button>
         </div>
+        <div class="color-swatch-row" id="new-bev-swatches" aria-label="快速預設色票"></div>
       </div>
 
-      <div class="section-label">管理飲品類型與顏色</div>
+      <div class="section-label">管理飲品類型、顏色與排序</div>
       <div class="card">
         <div id="manage-bev-list"></div>
       </div>
@@ -1030,7 +1371,7 @@
             <div style="font-weight: 600;">顯示與輸入單位</div>
             <div style="font-size: 12px; color: var(--text-secondary);">美制液體盎司 (oz) 或 毫升 (ml)</div>
           </div>
-          <div class="segmented">
+          <div class="segmented" role="group" aria-label="顯示與輸入單位">
             <button class="segmented-btn" id="set-unit-oz" data-unit="oz">盎司 (oz)</button>
             <button class="segmented-btn" id="set-unit-ml" data-unit="ml">毫升 (ml)</button>
           </div>
@@ -1040,11 +1381,18 @@
             <div style="font-weight: 600;">外觀主題</div>
             <div style="font-size: 12px; color: var(--text-secondary);">自動跟隨系統、淺色或深色模式</div>
           </div>
-          <div class="segmented">
+          <div class="segmented" role="group" aria-label="外觀主題">
             <button class="segmented-btn" data-theme-opt="system">自動</button>
             <button class="segmented-btn" data-theme-opt="light">淺色</button>
             <button class="segmented-btn" data-theme-opt="dark">深色</button>
           </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight: 600;">每日飲水目標</div>
+            <div style="font-size: 12px; color: var(--text-secondary);" id="set-goal-desc">目前目標：64 oz（設為 0 可隱藏進度條）</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-goal-settings">設定目標</button>
         </div>
       </div>
 
@@ -1052,7 +1400,7 @@
       <div class="section-label">自訂快速容量按鈕</div>
       <div class="card">
         <div class="quick-tag-list" id="manage-quick-list"></div>
-        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <div class="inline-input-row" style="margin-bottom: 10px;">
           <input type="number" id="new-quick-val" class="input" placeholder="輸入容量數值（依目前單位）" step="any" min="0.5" inputmode="decimal" />
           <button class="btn btn-primary" id="btn-add-quick" style="width: auto; padding: 0 18px; flex-shrink: 0;">新增</button>
         </div>
@@ -1060,15 +1408,28 @@
       </div>
 
       <!-- 本地備份與還原 -->
-      <div class="section-label">資料備份與還原 (CSV)</div>
+      <div class="section-label">資料備份與還原</div>
       <div class="card">
-        <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-secondary);">
-          所有紀錄皆安全儲存於您的裝置本地 (IndexedDB)，無須註冊或雲端帳號。匯出的 CSV 檔案包含 UTF-8 BOM，可直接用 Excel 或 Apple Numbers 正確開啟繁體中文。
+        <div class="backup-subtitle">CSV 表格備份（適用 Excel / Numbers）</div>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-secondary);">
+          所有紀錄皆儲存於裝置本地 (IndexedDB)。匯出的 CSV 包含 UTF-8 BOM，可直接以 Excel 或 Apple Numbers 正確開啟繁體中文。
         </p>
         <div class="input-row">
-          <button class="btn btn-primary" id="btn-export-csv">匯出 CSV 備份</button>
-          <button class="btn btn-secondary" id="btn-import-csv">匯入 CSV 還原</button>
+          <button class="btn btn-primary" id="btn-export-csv">匯出 CSV</button>
+          <button class="btn btn-secondary" id="btn-import-csv">匯入 CSV</button>
           <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;" />
+        </div>
+
+        <div class="backup-divider"></div>
+
+        <div class="backup-subtitle">JSON 完整備份（含飲品顏色、排序與所有設定）</div>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-secondary);">
+          換手機或重置瀏覽器前建議使用 JSON 完整備份，還原時可一併保留自訂飲品顏色、排序、快速按鈕與每日目標。
+        </p>
+        <div class="input-row">
+          <button class="btn btn-secondary" id="btn-export-json">匯出完整 JSON</button>
+          <button class="btn btn-secondary" id="btn-import-json">匯入 JSON 還原</button>
+          <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
 
@@ -1083,20 +1444,29 @@
           <button class="btn btn-secondary btn-sm" id="btn-dl-sw">下載 sw.js</button>
         </div>
       </div>
+
+      <!-- 資料管理（危險操作） -->
+      <div class="section-label">資料管理</div>
+      <div class="card">
+        <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-secondary);">
+          清除所有飲品紀錄將移除所有歷史飲用資料，但會保留您自訂的飲品類型、顏色與偏好設定。建議執行前先匯出備份。
+        </p>
+        <button class="btn btn-danger" id="btn-clear-entries" style="width: 100%;">清除所有飲品紀錄</button>
+      </div>
     </section>
 
   </main>
 
   <!-- iOS 底部導覽列 -->
   <nav class="tab-bar" aria-label="主導覽列">
-    <div class="tab-bar-inner">
-      <button class="tab-btn active" data-tab="dashboard">
+    <div class="tab-bar-inner" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
         </svg>
         <span>總覽</span>
       </button>
-      <button class="tab-btn" data-tab="history">
+      <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
           <line x1="16" y1="2" x2="16" y2="6"/>
@@ -1105,7 +1475,7 @@
         </svg>
         <span>紀錄</span>
       </button>
-      <button class="tab-btn" data-tab="beverages">
+      <button class="tab-btn" data-tab="beverages" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
           <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
@@ -1115,7 +1485,7 @@
         </svg>
         <span>飲品</span>
       </button>
-      <button class="tab-btn" data-tab="settings">
+      <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -1126,10 +1496,10 @@
   </nav>
 
   <!-- 新增飲品紀錄彈出視窗 (Bottom Sheet / Modal) -->
-  <div class="modal-backdrop" id="add-entry-modal">
+  <div class="modal-backdrop" id="add-entry-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="card-title">新增飲品紀錄</h2>
+        <h2 class="card-title" id="add-modal-title">新增飲品紀錄</h2>
         <button class="icon-btn" id="btn-close-add-modal" aria-label="關閉">&times;</button>
       </div>
 
@@ -1140,7 +1510,7 @@
 
       <div class="form-group">
         <label class="form-label" for="add-volume">實際飲用容量（精確數值）</label>
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <div class="inline-input-row">
           <input type="number" id="add-volume" class="input" placeholder="例如：12 或 350" step="any" min="0.1" inputmode="decimal" />
           <div class="segmented" style="flex-shrink: 0;">
             <button type="button" class="segmented-btn" id="add-unit-oz">oz</button>
@@ -1154,7 +1524,7 @@
         <div class="quick-grid" id="modal-quick-grid"></div>
       </div>
 
-      <div class="input-row form-group">
+      <div class="input-row stack-mobile form-group">
         <div>
           <label class="form-label" for="add-date">日期</label>
           <input type="date" id="add-date" class="input" />
@@ -1173,10 +1543,10 @@
   </div>
 
   <!-- 編輯紀錄彈出視窗 -->
-  <div class="modal-backdrop" id="edit-entry-modal">
+  <div class="modal-backdrop" id="edit-entry-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 class="card-title">編輯飲品紀錄</h2>
+        <h2 class="card-title" id="edit-modal-title">編輯飲品紀錄</h2>
         <button class="icon-btn" id="btn-close-edit-modal" aria-label="關閉">&times;</button>
       </div>
       <input type="hidden" id="edit-entry-id" />
@@ -1186,7 +1556,7 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="edit-entry-vol">實際容量</label>
-        <div style="display: flex; gap: 8px;">
+        <div class="inline-input-row">
           <input type="number" id="edit-entry-vol" class="input" step="any" min="0.1" inputmode="decimal" />
           <select id="edit-entry-unit" class="input" style="width: 96px; flex-shrink: 0;">
             <option value="oz">oz</option>
@@ -1194,7 +1564,7 @@
           </select>
         </div>
       </div>
-      <div class="input-row form-group">
+      <div class="input-row stack-mobile form-group">
         <div>
           <label class="form-label" for="edit-entry-date">日期</label>
           <input type="date" id="edit-entry-date" class="input" />
@@ -1212,7 +1582,7 @@
   </div>
 
   <!-- 確認／重新命名對話框 -->
-  <div class="modal-backdrop" id="dialog-modal">
+  <div class="modal-backdrop" id="dialog-modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
     <div class="modal-card">
       <h2 class="card-title" id="dialog-title" style="margin-bottom: 10px;">確認</h2>
       <p id="dialog-message" style="margin: 0 0 14px; font-size: 14px; color: var(--text-secondary);"></p>
@@ -1225,7 +1595,7 @@
   </div>
 
   <!-- 提示訊息 (Toast) -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     /* ==========================================================================
@@ -1263,7 +1633,10 @@
     };
 
     const DEFAULT_QUICK_OZ = [4, 6, 8, 12, 16, 20];
+    const DEFAULT_DAILY_GOAL_OZ = 64;
+    const MAX_VOLUME_OZ = 1000;
     const PASTEL_PALETTE = ['#60A5FA', '#6EE7B7', '#F472B6', '#FB923C', '#C084FC', '#FDE68A', '#38BDF8', '#A78B71', '#94A3B8'];
+    const SWATCH_PALETTE = ['#38BDF8', '#60A5FA', '#34D399', '#6EE7B7', '#FDE047', '#FB923C', '#F87171', '#F472B6', '#C084FC', '#A78B71', '#D97706', '#94A3B8'];
 
     /* ==========================================================================
        應用程式狀態
@@ -1275,10 +1648,12 @@
       unit: 'oz',        // 全域顯示單位：'oz' 或 'ml'
       modalUnit: 'oz',   // 新增視窗輸入單位
       theme: 'system',   // 'system' | 'light' | 'dark'
+      dailyGoalOz: DEFAULT_DAILY_GOAL_OZ, // 0 表示隱藏每日目標進度條
       quickAddOz: [...DEFAULT_QUICK_OZ],
       selectedBevId: 'bev-water',
       activeTab: 'dashboard',
       activeHistTab: 'daily',
+      lastKnownToday: getTodayStr(),
       dailyDate: getTodayStr(),
       calDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
       weeklyStartDate: getStartOfWeek(new Date()),
@@ -1397,18 +1772,30 @@
     function dbPut(storeName, item) {
       return new Promise((resolve, reject) => {
         const tx = state.db.transaction(storeName, 'readwrite');
-        const req = tx.objectStore(storeName).put(item);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
       });
     }
 
     function dbDelete(storeName, key) {
       return new Promise((resolve, reject) => {
         const tx = state.db.transaction(storeName, 'readwrite');
-        const req = tx.objectStore(storeName).delete(key);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+      });
+    }
+
+    function dbClear(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
       });
     }
 
@@ -1442,6 +1829,9 @@
       state.unit = settingsMap.unit || 'oz';
       state.modalUnit = state.unit;
       state.theme = settingsMap.theme || 'system';
+      state.dailyGoalOz = typeof settingsMap.dailyGoalOz === 'number' && Number.isFinite(settingsMap.dailyGoalOz) && settingsMap.dailyGoalOz >= 0
+        ? settingsMap.dailyGoalOz
+        : DEFAULT_DAILY_GOAL_OZ;
       state.quickAddOz = Array.isArray(settingsMap.quickAddOz) && settingsMap.quickAddOz.length
         ? settingsMap.quickAddOz
         : [...DEFAULT_QUICK_OZ];
@@ -1458,15 +1848,61 @@
        提示訊息 (Toast) 與自訂對話框（不使用 alert / confirm）
        ========================================================================== */
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, options = {}) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      if (!el) return;
+      const { actionText = null, onAction = null, duration = actionText ? 5000 : 2500 } = options;
+
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+
+      if (actionText && typeof onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-action-btn';
+        btn.textContent = actionText;
+        btn.onclick = async () => {
+          clearTimeout(toastTimer);
+          el.classList.remove('show', 'has-action');
+          await onAction();
+        };
+        el.appendChild(btn);
+        el.classList.add('has-action');
+      } else {
+        el.classList.remove('has-action');
+      }
+
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show', 'has-action');
+      }, duration);
     }
 
-    function openDialog({ title, message, inputDefault = null, confirmText = '確認', danger = false }) {
+    function syncBodyModalLock() {
+      const hasOpen = document.querySelector('.modal-backdrop.open') !== null;
+      document.body.classList.toggle('modal-open', hasOpen);
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add('open');
+      syncBodyModalLock();
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove('open');
+      syncBodyModalLock();
+    }
+
+    let activeDialogCleanup = null;
+    function openDialog({ title, message, inputDefault = null, inputType = 'text', inputMode = '', confirmText = '確認', danger = false }) {
+      if (activeDialogCleanup) activeDialogCleanup(null);
       return new Promise((resolve) => {
         const modal = document.getElementById('dialog-modal');
         const titleEl = document.getElementById('dialog-title');
@@ -1481,25 +1917,88 @@
         confirmBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
 
         if (inputDefault !== null) {
+          inputEl.type = inputType;
+          if (inputMode) {
+            inputEl.setAttribute('inputmode', inputMode);
+          } else {
+            inputEl.removeAttribute('inputmode');
+          }
+          if (inputType === 'number') {
+            inputEl.setAttribute('step', 'any');
+            inputEl.setAttribute('min', '0');
+          } else {
+            inputEl.removeAttribute('step');
+            inputEl.removeAttribute('min');
+          }
           inputEl.style.display = 'block';
           inputEl.value = inputDefault;
-          setTimeout(() => inputEl.focus(), 60);
+          setTimeout(() => {
+            inputEl.focus();
+            inputEl.select();
+          }, 60);
         } else {
           inputEl.style.display = 'none';
         }
 
-        modal.classList.add('open');
+        openModal('dialog-modal');
 
         const cleanup = (result) => {
-          modal.classList.remove('open');
+          closeModal('dialog-modal');
           cancelBtn.onclick = null;
           confirmBtn.onclick = null;
+          modal.onclick = null;
+          inputEl.onkeydown = null;
+          inputEl.type = 'text';
+          inputEl.removeAttribute('inputmode');
+          inputEl.removeAttribute('step');
+          inputEl.removeAttribute('min');
+          activeDialogCleanup = null;
           resolve(result);
         };
 
+        activeDialogCleanup = cleanup;
         cancelBtn.onclick = () => cleanup(null);
         confirmBtn.onclick = () => cleanup(inputDefault !== null ? inputEl.value.trim() : true);
+        modal.onclick = (e) => {
+          if (e.target === modal) cleanup(null);
+        };
+        inputEl.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            cleanup(inputEl.value.trim());
+          }
+        };
       });
+    }
+
+    async function promptEditDailyGoal() {
+      const currentVal = state.dailyGoalOz > 0
+        ? (state.unit === 'ml' ? Math.round(fromOz(state.dailyGoalOz, 'ml')) : Math.round(state.dailyGoalOz * 10) / 10)
+        : 0;
+      const unitLabel = state.unit === 'ml' ? '毫升 (ml)' : '盎司 (oz)';
+      const raw = await openDialog({
+        title: '設定每日飲水目標',
+        message: `請輸入每日目標容量（單位：${unitLabel}）。輸入 0 可隱藏進度條：`,
+        inputDefault: String(currentVal),
+        inputType: 'number',
+        inputMode: 'decimal',
+        confirmText: '儲存目標'
+      });
+      if (raw === null) return;
+      const parsed = parseFloat(raw);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        showToast('請輸入 0 或正數目標容量');
+        return;
+      }
+      const ozGoal = parsed === 0 ? 0 : toOz(parsed, state.unit);
+      if (ozGoal > MAX_VOLUME_OZ) {
+        showToast(`每日目標不可超過 ${formatVol(MAX_VOLUME_OZ)}`);
+        return;
+      }
+      state.dailyGoalOz = ozGoal;
+      await saveSetting('dailyGoalOz', state.dailyGoalOz);
+      renderAll();
+      showToast(ozGoal > 0 ? `已更新每日目標為 ${formatVol(ozGoal)}` : '已隱藏每日目標進度條');
     }
 
     /* ==========================================================================
@@ -1519,22 +2018,52 @@
       return bev ? bev.name : entry.beverageName;
     }
 
-    async function addDrinkEntry({ beverageId, volume, unit, date, time }) {
+    function normalizeTimeStr(timeStr, fallback = '12:00') {
+      if (typeof timeStr !== 'string') return fallback;
+      const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) return fallback;
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+      const ss = m[3] !== undefined ? Number(m[3]) : 0;
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return fallback;
+      return `${pad2(hh)}:${pad2(mm)}`;
+    }
+
+    function buildTimestamp(dateStr, timeStr) {
+      const dm = typeof dateStr === 'string' && dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!dm) return Date.now();
+      const tm = typeof timeStr === 'string' && timeStr.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      const hh = tm ? Number(tm[1]) : 12;
+      const mm = tm ? Number(tm[2]) : 0;
+      const ss = tm && tm[3] !== undefined ? Number(tm[3]) : 0;
+      const dt = new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), hh, mm, ss);
+      return Number.isNaN(dt.getTime()) ? Date.now() : dt.getTime();
+    }
+
+    async function addDrinkEntry({ beverageId, volume, unit, date, time, exactVolumeOz = null }) {
       const bev = getBeverageById(beverageId);
       if (!bev) {
         showToast('請先選擇一種飲品');
         return false;
       }
       const numVol = parseFloat(volume);
-      if (isNaN(numVol) || numVol <= 0) {
+      if (!Number.isFinite(numVol) || numVol <= 0) {
         showToast('請輸入有效的正數容量');
         return false;
       }
 
+      const volumeOz = Number.isFinite(exactVolumeOz) && exactVolumeOz > 0
+        ? exactVolumeOz
+        : toOz(numVol, unit);
+
+      if (volumeOz > MAX_VOLUME_OZ) {
+        showToast(`單筆容量不可超過 ${formatVol(MAX_VOLUME_OZ)}`);
+        return false;
+      }
+
       const dStr = date || getTodayStr();
-      const tStr = time || getCurrentTimeStr();
-      const ts = new Date(`${dStr}T${tStr}:00`).getTime() || Date.now();
-      const volumeOz = toOz(numVol, unit);
+      const tStr = normalizeTimeStr(time, getCurrentTimeStr());
+      const ts = buildTimestamp(dStr, time || tStr);
 
       const entry = {
         id: generateId('ent'),
@@ -1553,14 +2082,25 @@
       state.entries.sort((a, b) => b.timestamp - a.timestamp);
 
       renderAll();
-      showToast(`已紀錄 ${bev.name} ${formatVol(volumeOz)}`);
+      showToast(`已紀錄 ${bev.name} ${formatVol(volumeOz)}`, {
+        actionText: '復原',
+        onAction: async () => {
+          await dbDelete('entries', entry.id);
+          state.entries = state.entries.filter(e => e.id !== entry.id);
+          renderAll();
+          showToast('已復原該筆紀錄');
+        }
+      });
       return true;
     }
 
     async function deleteDrinkEntry(id) {
+      const deletedEntry = state.entries.find(e => e.id === id);
+      if (!deletedEntry) return;
+
       const ok = await openDialog({
         title: '刪除紀錄',
-        message: '確定要刪除這筆飲品紀錄嗎？此動作無法復原。',
+        message: '確定要刪除這筆飲品紀錄嗎？',
         confirmText: '刪除',
         danger: true
       });
@@ -1569,7 +2109,18 @@
       await dbDelete('entries', id);
       state.entries = state.entries.filter(e => e.id !== id);
       renderAll();
-      showToast('已刪除該筆紀錄');
+      showToast('已刪除該筆紀錄', {
+        actionText: '復原',
+        onAction: async () => {
+          await dbPut('entries', deletedEntry);
+          if (!state.entries.some(e => e.id === deletedEntry.id)) {
+            state.entries.push(deletedEntry);
+            state.entries.sort((a, b) => b.timestamp - a.timestamp);
+          }
+          renderAll();
+          showToast('已還原該筆紀錄');
+        }
+      });
     }
 
     function openAddEntryModal() {
@@ -1580,7 +2131,7 @@
       renderUnitToggles();
       renderBeverageChips('modal-bev-grid');
       renderQuickButtons();
-      document.getElementById('add-entry-modal').classList.add('open');
+      openModal('add-entry-modal');
     }
 
     function openEditEntryModal(id) {
@@ -1589,16 +2140,37 @@
 
       document.getElementById('edit-entry-id').value = entry.id;
       const sel = document.getElementById('edit-entry-bev');
-      sel.innerHTML = state.beverages.map(b =>
-        `<option value="${b.id}" ${b.id === entry.beverageId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+      const hasExistingBev = state.beverages.some(b => b.id === entry.beverageId);
+      const preservedOpt = hasExistingBev
+        ? ''
+        : `<option value="${escapeHtml(entry.beverageId)}" selected>${escapeHtml(entry.beverageName)}（已刪除）</option>`;
+      sel.innerHTML = preservedOpt + state.beverages.map(b =>
+        `<option value="${escapeHtml(b.id)}" ${b.id === entry.beverageId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
       ).join('');
 
-      document.getElementById('edit-entry-vol').value = Math.round(fromOz(entry.volumeOz, state.unit) * 100) / 100;
-      document.getElementById('edit-entry-unit').value = state.unit;
-      document.getElementById('edit-entry-date').value = entry.date;
-      document.getElementById('edit-entry-time').value = entry.time;
+      const unitSel = document.getElementById('edit-entry-unit');
+      const displayUnit = state.unit;
+      let displayVol;
+      if (
+        entry.originalUnit === displayUnit &&
+        Number.isFinite(entry.originalVolume) &&
+        entry.originalVolume > 0 &&
+        Math.abs(toOz(entry.originalVolume, displayUnit) - entry.volumeOz) < 0.05
+      ) {
+        displayVol = entry.originalVolume;
+      } else {
+        displayVol = displayUnit === 'ml'
+          ? Math.round(fromOz(entry.volumeOz, 'ml'))
+          : Math.round(entry.volumeOz * 100) / 100;
+      }
 
-      document.getElementById('edit-entry-modal').classList.add('open');
+      document.getElementById('edit-entry-vol').value = displayVol;
+      unitSel.value = displayUnit;
+      unitSel.dataset.prevUnit = displayUnit;
+      document.getElementById('edit-entry-date').value = entry.date;
+      document.getElementById('edit-entry-time').value = normalizeTimeStr(entry.time, '12:00');
+
+      openModal('edit-entry-modal');
     }
 
     async function saveEditedEntry() {
@@ -1607,14 +2179,22 @@
       if (!entry) return;
 
       const bevId = document.getElementById('edit-entry-bev').value;
-      const bev = getBeverageById(bevId);
+      const activeBev = getBeverageById(bevId);
+      const bev = activeBev || (bevId === entry.beverageId ? { id: entry.beverageId, name: entry.beverageName } : null);
       const vol = parseFloat(document.getElementById('edit-entry-vol').value);
       const unit = document.getElementById('edit-entry-unit').value;
       const date = document.getElementById('edit-entry-date').value;
-      const time = document.getElementById('edit-entry-time').value;
+      const rawTime = document.getElementById('edit-entry-time').value;
+      const time = normalizeTimeStr(rawTime, '');
 
-      if (!bev || isNaN(vol) || vol <= 0 || !date || !time) {
+      if (!bev || !Number.isFinite(vol) || vol <= 0 || !date || !time) {
         showToast('請完整填寫正確的容量、日期與時間');
+        return;
+      }
+
+      const volumeOz = toOz(vol, unit);
+      if (volumeOz > MAX_VOLUME_OZ) {
+        showToast(`單筆容量不可超過 ${formatVol(MAX_VOLUME_OZ)}`);
         return;
       }
 
@@ -1622,12 +2202,12 @@
         ...entry,
         beverageId: bev.id,
         beverageName: bev.name,
-        volumeOz: toOz(vol, unit),
+        volumeOz,
         originalVolume: vol,
         originalUnit: unit,
         date,
         time,
-        timestamp: new Date(`${date}T${time}:00`).getTime() || Date.now()
+        timestamp: buildTimestamp(date, rawTime)
       };
 
       await dbPut('entries', updated);
@@ -1635,7 +2215,7 @@
       if (idx !== -1) state.entries[idx] = updated;
       state.entries.sort((a, b) => b.timestamp - a.timestamp);
 
-      document.getElementById('edit-entry-modal').classList.remove('open');
+      closeModal('edit-entry-modal');
       renderAll();
       showToast('已更新飲品紀錄');
     }
@@ -1676,11 +2256,13 @@
       const circumference = 2 * Math.PI * radius;
       let offset = 0;
 
-      const segments = list.map(item => {
+      const segments = list.map((item, idx) => {
         const frac = item.volumeOz / totalOz;
         const dash = frac * circumference;
         const pct = Math.round(frac * 100);
-        const seg = `<circle cx="100" cy="100" r="${radius}" fill="none" stroke="${item.color}" stroke-width="26"
+        const seg = `<circle class="donut-seg" data-seg-idx="${idx}" role="button" tabindex="0"
+          aria-label="${escapeHtml(item.name)} ${escapeHtml(formatVol(item.volumeOz))} (${pct}%)"
+          cx="100" cy="100" r="${radius}" fill="none" stroke="${escapeHtml(item.color)}" stroke-width="26"
           stroke-dasharray="${dash} ${circumference - dash}"
           stroke-dashoffset="${-offset}"
           transform="rotate(-90 100 100)">
@@ -1690,42 +2272,204 @@
         return seg;
       }).join('');
 
+      const totalLabel = formatVol(totalOz);
+      const centerFontSize = totalLabel.length > 9 ? 15 : totalLabel.length > 7 ? 17 : 19;
+
       return `
         <svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="今日飲品比例圓餅圖">
           ${segments}
-          <text x="100" y="96" text-anchor="middle" fill="var(--text-primary)" font-size="19" font-weight="800">${escapeHtml(formatVol(totalOz))}</text>
-          <text x="100" y="116" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600">實際總液體量</text>
+          <circle class="donut-center-hit" cx="100" cy="100" r="56" fill="transparent" style="cursor: pointer;" />
+          <text class="donut-center-val" x="100" y="96" text-anchor="middle" fill="var(--text-primary)" font-size="${centerFontSize}" font-weight="800" style="pointer-events: none;">${escapeHtml(totalLabel)}</text>
+          <text class="donut-center-sub" x="100" y="116" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600" style="pointer-events: none;">實際總液體量</text>
         </svg>
       `;
     }
 
-    function renderBarChartSVG(items) {
-      const maxVal = Math.max(...items.map(i => i.sumOz), 1);
-      const width = 340;
-      const height = 165;
+    function bindDonutInteractions(containerEl, list, totalOz) {
+      if (!containerEl || totalOz <= 0 || list.length === 0) return;
+      const svg = containerEl.querySelector('.donut-svg');
+      const valEl = containerEl.querySelector('.donut-center-val');
+      const subEl = containerEl.querySelector('.donut-center-sub');
+      const centerHit = containerEl.querySelector('.donut-center-hit');
+      if (!svg || !valEl || !subEl) return;
+
+      const defaultVal = formatVol(totalOz);
+      const defaultSize = defaultVal.length > 9 ? 15 : defaultVal.length > 7 ? 17 : 19;
+      let activeIdx = -1;
+
+      const selectSlice = (idx) => {
+        activeIdx = activeIdx === idx ? -1 : idx;
+        svg.classList.toggle('has-selection', activeIdx !== -1);
+        svg.querySelectorAll('.donut-seg').forEach((seg, i) => {
+          seg.classList.toggle('active', i === activeIdx);
+        });
+        if (activeIdx === -1) {
+          valEl.textContent = defaultVal;
+          valEl.setAttribute('font-size', String(defaultSize));
+          subEl.textContent = '實際總液體量';
+        } else {
+          const item = list[activeIdx];
+          const pct = Math.round((item.volumeOz / totalOz) * 100);
+          const volStr = formatVol(item.volumeOz);
+          valEl.textContent = volStr;
+          valEl.setAttribute('font-size', String(volStr.length > 9 ? 15 : volStr.length > 7 ? 17 : 19));
+          const shortName = item.name.length > 7 ? `${item.name.slice(0, 6)}…` : item.name;
+          subEl.textContent = `${shortName} (${pct}%)`;
+        }
+      };
+
+      svg.querySelectorAll('.donut-seg').forEach(seg => {
+        const idx = Number(seg.dataset.segIdx);
+        seg.onclick = () => selectSlice(idx);
+        seg.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectSlice(idx);
+          }
+        };
+      });
+
+      if (centerHit) {
+        centerHit.onclick = () => {
+          if (activeIdx !== -1) selectSlice(activeIdx);
+        };
+      }
+    }
+
+    function jumpToDate(dateStr) {
+      if (!dateStr) return;
+      const d = parseDateStr(dateStr);
+      state.dailyDate = dateStr;
+      state.calDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      switchTab('history');
+      switchHistorySubTab('daily');
+    }
+
+    function renderEntryListInto(listEl, entries, emptyText) {
+      if (!listEl) return;
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${escapeHtml(emptyText)}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(e => `
+        <div class="entry-item">
+          <div class="entry-info">
+            <span class="color-dot" style="background: ${escapeHtml(getBeverageColor(e))};"></span>
+            <div class="entry-text">
+              <div class="entry-name">${escapeHtml(getBeverageDisplayName(e))}</div>
+              <div class="entry-meta">${escapeHtml(formatVol(e.volumeOz))} &bull; ${escapeHtml(e.date)} ${escapeHtml(formatTimeTW(e.time))}</div>
+            </div>
+          </div>
+          <div class="entry-actions">
+            <button class="btn btn-secondary btn-sm" data-edit-id="${escapeHtml(e.id)}">編輯</button>
+            <button class="btn btn-danger btn-sm" data-del-id="${escapeHtml(e.id)}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.onclick = () => openEditEntryModal(btn.dataset.editId);
+      });
+      listEl.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.onclick = () => deleteDrinkEntry(btn.dataset.delId);
+      });
+    }
+
+    function renderBarChartSVG(items, goalOz = 0) {
+      const dataMax = Math.max(...items.map(i => i.sumOz), 0);
+      const hasGoal = Number.isFinite(goalOz) && goalOz > 0;
+      const maxVal = Math.max(dataMax, hasGoal ? goalOz : 0, 1);
+      const width = 420;
+      const height = 180;
       const padTop = 24;
       const padBottom = 26;
       const chartH = height - padTop - padBottom;
       const count = items.length;
       const step = width / count;
-      const barW = Math.min(24, Math.max(6, step * 0.56));
+      const barW = Math.min(28, Math.max(7, step * 0.56));
+      const radius = Math.min(6, barW / 2);
+
+      let goalLine = '';
+      if (hasGoal) {
+        const goalY = padTop + chartH - (goalOz / maxVal) * chartH;
+        goalLine = `
+          <g class="chart-goal-line" style="pointer-events: none;">
+            <line x1="6" y1="${goalY}" x2="${width - 6}" y2="${goalY}" stroke="var(--success)" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.7" />
+          </g>
+        `;
+      }
 
       const bars = items.map((item, idx) => {
-        const x = idx * step + (step - barW) / 2;
+        const colX = idx * step;
+        const x = colX + (step - barW) / 2;
         const barH = item.sumOz > 0 ? Math.max((item.sumOz / maxVal) * chartH, 4) : 0;
         const y = padTop + (chartH - barH);
-        const labelX = idx * step + step / 2;
+        const labelX = colX + step / 2;
+        const fullLabel = item.fullLabel || item.label || '';
+        const fillCol = hasGoal && item.sumOz >= goalOz ? 'var(--success)' : 'var(--accent)';
         return `
-          <g>
-            <rect x="${x}" y="${padTop}" width="${barW}" height="${chartH}" rx="${Math.min(6, barW / 2)}" fill="var(--bg-input)" />
-            ${barH > 0 ? `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="${Math.min(6, barW / 2)}" fill="var(--accent)"><title>${escapeHtml(item.fullLabel || item.label)}：${escapeHtml(formatVol(item.sumOz))}</title></rect>` : ''}
-            ${item.showVal && item.sumOz > 0 ? `<text x="${labelX}" y="${y - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="9.5" font-weight="700">${escapeHtml(formatShortVol(item.sumOz))}</text>` : ''}
-            ${item.label ? `<text x="${labelX}" y="${height - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="600">${escapeHtml(item.label)}</text>` : ''}
+          <g class="chart-bar-group" data-bar-idx="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(fullLabel)}：${escapeHtml(formatVol(item.sumOz))}">
+            <rect x="${colX}" y="0" width="${step}" height="${height}" fill="transparent" />
+            <rect x="${x}" y="${padTop}" width="${barW}" height="${chartH}" rx="${radius}" fill="var(--bg-input)" />
+            ${barH > 0 ? `<rect class="bar-fill" x="${x}" y="${y}" width="${barW}" height="${barH}" rx="${radius}" fill="${fillCol}"><title>${escapeHtml(fullLabel)}：${escapeHtml(formatVol(item.sumOz))}</title></rect>` : ''}
+            ${item.showVal && item.sumOz > 0 ? `<text x="${labelX}" y="${Math.max(12, y - 6)}" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="700">${escapeHtml(formatShortVol(item.sumOz))}</text>` : ''}
+            ${item.label ? `<text x="${labelX}" y="${height - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="11" font-weight="600">${escapeHtml(item.label)}</text>` : ''}
           </g>
         `;
       }).join('');
 
-      return `<svg class="svg-bar-chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="飲用量長條圖">${bars}</svg>`;
+      return `<svg class="svg-bar-chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="飲用量長條圖">${bars}${goalLine}</svg>`;
+    }
+
+    function bindBarChartInteractions(containerEl, calloutEl, items) {
+      if (!containerEl || !calloutEl) return;
+      const svg = containerEl.querySelector('.svg-bar-chart');
+      if (!svg) return;
+
+      const defaultPrompt = '點擊長條查看當日詳細飲用量';
+      calloutEl.textContent = defaultPrompt;
+      calloutEl.classList.remove('active');
+      let activeIdx = -1;
+
+      const selectBar = (idx) => {
+        activeIdx = activeIdx === idx ? -1 : idx;
+        svg.classList.toggle('has-selection', activeIdx !== -1);
+        svg.querySelectorAll('.chart-bar-group').forEach((g, i) => {
+          g.classList.toggle('active', i === activeIdx);
+        });
+        if (activeIdx === -1) {
+          calloutEl.textContent = defaultPrompt;
+          calloutEl.classList.remove('active');
+        } else {
+          const item = items[activeIdx];
+          const label = item.fullLabel || item.label || '';
+          calloutEl.innerHTML = '';
+          const textSpan = document.createElement('span');
+          textSpan.textContent = `${label}：${formatVol(item.sumOz)}`;
+          calloutEl.appendChild(textSpan);
+          if (item.dateStr) {
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'chart-callout-jump';
+            jumpBtn.textContent = '查看當日 ›';
+            jumpBtn.onclick = () => jumpToDate(item.dateStr);
+            calloutEl.appendChild(jumpBtn);
+          }
+          calloutEl.classList.add('active');
+        }
+      };
+
+      svg.querySelectorAll('.chart-bar-group').forEach(g => {
+        const idx = Number(g.dataset.barIdx);
+        g.onclick = () => selectBar(idx);
+        g.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectBar(idx);
+          }
+        };
+      });
     }
 
     function renderBreakdownHTML(list, totalOz) {
@@ -1737,7 +2481,7 @@
         return `
           <div class="breakdown-item">
             <div class="breakdown-left">
-              <span class="color-dot" style="background: ${item.color};"></span>
+              <span class="color-dot" style="background: ${escapeHtml(item.color)};"></span>
               <span class="breakdown-name">${escapeHtml(item.name)}：${escapeHtml(formatVol(item.volumeOz))}</span>
             </div>
             <div class="breakdown-right">
@@ -1757,10 +2501,10 @@
       if (state.theme === 'system') {
         root.removeAttribute('data-theme');
         const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        metaTheme.setAttribute('content', isDark ? '#000000' : '#ffffff');
+        metaTheme.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
       } else {
         root.setAttribute('data-theme', state.theme);
-        metaTheme.setAttribute('content', state.theme === 'dark' ? '#000000' : '#ffffff');
+        metaTheme.setAttribute('content', state.theme === 'dark' ? '#000000' : '#F2F2F7');
       }
       document.querySelectorAll('[data-theme-opt]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.themeOpt === state.theme);
@@ -1780,8 +2524,8 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       el.innerHTML = state.beverages.map(b => `
-        <button type="button" class="bev-chip ${b.id === state.selectedBevId ? 'selected' : ''}" data-bev-id="${b.id}">
-          <span class="color-dot" style="background:${b.color};"></span>
+        <button type="button" class="bev-chip ${b.id === state.selectedBevId ? 'selected' : ''}" data-bev-id="${escapeHtml(b.id)}">
+          <span class="color-dot" style="background:${escapeHtml(b.color)};"></span>
           <span>${escapeHtml(b.name)}</span>
         </button>
       `).join('');
@@ -1815,7 +2559,7 @@
         });
       };
 
-      // 總覽頁快速新增：點擊直接紀錄
+      // 總覽頁快速新增：點擊直接紀錄（保留精確 oz 數值避免單位換算累積誤差）
       buildButtons('dash-quick-grid', state.unit, (ozVal) => {
         const vol = state.unit === 'ml' ? Math.round(ozVal * ML_PER_OZ) : ozVal;
         addDrinkEntry({
@@ -1823,7 +2567,8 @@
           volume: vol,
           unit: state.unit,
           date: getTodayStr(),
-          time: getCurrentTimeStr()
+          time: getCurrentTimeStr(),
+          exactVolumeOz: ozVal
         });
       });
 
@@ -1839,17 +2584,52 @@
       const todayFormatted = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
       document.getElementById('header-date-label').textContent = todayFormatted;
 
-      const todayEntries = state.entries.filter(e => e.date === todayStr);
+      const todayEntries = state.entries
+        .filter(e => e.date === todayStr)
+        .sort((a, b) => b.timestamp - a.timestamp);
       const { totalOz, list } = aggregateByBeverage(todayEntries);
 
       document.getElementById('dash-total').textContent = formatVol(totalOz);
       document.getElementById('dash-count').textContent = `今日飲用次數：${todayEntries.length} 次`;
-      document.getElementById('dash-donut-container').innerHTML = renderDonutSVG(list, totalOz);
+
+      // 每日飲水目標進度條
+      const goalWrap = document.getElementById('dash-goal-wrap');
+      const goalText = document.getElementById('dash-goal-text');
+      const goalFill = document.getElementById('dash-goal-fill');
+      const goalBar = document.getElementById('dash-goal-bar');
+      if (state.dailyGoalOz > 0) {
+        const pctRaw = Math.round((totalOz / state.dailyGoalOz) * 100);
+        const pctClamped = Math.min(100, Math.max(0, pctRaw));
+        const done = totalOz >= state.dailyGoalOz;
+        goalWrap.style.display = 'block';
+        goalText.innerHTML = done
+          ? `每日目標：${escapeHtml(formatVol(state.dailyGoalOz))} <span class="goal-badge-done">已達標 ${pctRaw}% ✓</span>`
+          : `每日目標：${escapeHtml(formatVol(totalOz))} / ${escapeHtml(formatVol(state.dailyGoalOz))}（${pctRaw}%）`;
+        goalFill.style.width = `${pctClamped}%`;
+        goalFill.classList.toggle('complete', done);
+        goalBar.setAttribute('aria-valuenow', String(pctClamped));
+      } else {
+        goalWrap.style.display = 'none';
+      }
+
+      const donutWrap = document.getElementById('dash-donut-container');
+      donutWrap.innerHTML = renderDonutSVG(list, totalOz);
+      bindDonutInteractions(donutWrap, list, totalOz);
       document.getElementById('dash-breakdown').innerHTML = renderBreakdownHTML(list, totalOz);
 
       renderBeverageChips('dash-bev-grid');
       renderBeverageChips('modal-bev-grid');
       renderQuickButtons();
+
+      const recentHint = document.getElementById('dash-recent-hint');
+      if (recentHint) {
+        recentHint.textContent = todayEntries.length > 0 ? `共 ${todayEntries.length} 筆` : '尚無紀錄';
+      }
+      renderEntryListInto(
+        document.getElementById('dash-today-entries'),
+        todayEntries,
+        '今日尚未紀錄飲品，點擊上方按鈕即可快速開始！'
+      );
     }
 
     function renderHistoryCalendarAndDaily() {
@@ -1857,9 +2637,13 @@
       const m = state.calDate.getMonth();
       document.getElementById('cal-month-label').textContent = `${y} 年 ${m + 1} 月`;
 
+      const now = new Date();
+      const todayStr = getTodayStr();
+      const isCurrentCalAndDay = y === now.getFullYear() && m === now.getMonth() && state.dailyDate === todayStr;
+      document.getElementById('cal-today').style.display = isCurrentCalAndDay ? 'none' : 'inline-flex';
+
       const firstDay = new Date(y, m, 1).getDay();
       const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const todayStr = getTodayStr();
       const prefix = `${y}-${pad2(m + 1)}`;
 
       const hasDataSet = new Set();
@@ -1903,35 +2687,7 @@
 
       const totalOz = dayEntries.reduce((sum, e) => sum + e.volumeOz, 0);
       document.getElementById('daily-summary-pill').textContent = `${formatVol(totalOz)} • ${dayEntries.length} 次`;
-
-      const listEl = document.getElementById('daily-entry-list');
-      if (dayEntries.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">這一天尚無飲品紀錄。</div>`;
-        return;
-      }
-
-      listEl.innerHTML = dayEntries.map(e => `
-        <div class="entry-item">
-          <div class="entry-info">
-            <span class="color-dot" style="background: ${getBeverageColor(e)};"></span>
-            <div class="entry-text">
-              <div class="entry-name">${escapeHtml(getBeverageDisplayName(e))}</div>
-              <div class="entry-meta">${escapeHtml(formatVol(e.volumeOz))} &bull; ${escapeHtml(e.date)} ${escapeHtml(formatTimeTW(e.time))}</div>
-            </div>
-          </div>
-          <div class="entry-actions">
-            <button class="btn btn-secondary btn-sm" data-edit-id="${e.id}">編輯</button>
-            <button class="btn btn-danger btn-sm" data-del-id="${e.id}">刪除</button>
-          </div>
-        </div>
-      `).join('');
-
-      listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
-        btn.onclick = () => openEditEntryModal(btn.dataset.editId);
-      });
-      listEl.querySelectorAll('[data-del-id]').forEach(btn => {
-        btn.onclick = () => deleteDrinkEntry(btn.dataset.delId);
-      });
+      renderEntryListInto(document.getElementById('daily-entry-list'), dayEntries, '這一天尚無飲品紀錄。');
     }
 
     function renderHistoryWeekly() {
@@ -1941,6 +2697,9 @@
 
       const fmtShort = d => `${d.getMonth() + 1}/${d.getDate()}`;
       document.getElementById('weekly-range-label').textContent = `${start.getFullYear()} 年 ${fmtShort(start)} – ${fmtShort(end)}`;
+
+      const isCurrentWeek = formatDateStr(start) === formatDateStr(getStartOfWeek(new Date()));
+      document.getElementById('weekly-today').style.display = isCurrentWeek ? 'none' : 'inline-flex';
 
       const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
       const days = [];
@@ -1953,7 +2712,7 @@
         const ents = state.entries.filter(e => e.date === dStr);
         weekEntries.push(...ents);
         const sumOz = ents.reduce((s, e) => s + e.volumeOz, 0);
-        days.push({ label: dayNames[d.getDay()], fullLabel: `${fmtShort(d)} (週${dayNames[d.getDay()]})`, sumOz, showVal: true });
+        days.push({ label: dayNames[d.getDay()], fullLabel: `${fmtShort(d)} (週${dayNames[d.getDay()]})`, dateStr: dStr, sumOz, showVal: true });
       }
 
       const { totalOz, list } = aggregateByBeverage(weekEntries);
@@ -1965,7 +2724,9 @@
         <div class="stat-box"><div class="stat-val">${weekEntries.length} 次</div><div class="stat-lbl">飲用次數</div></div>
       `;
 
-      document.getElementById('weekly-bar-chart').innerHTML = renderBarChartSVG(days);
+      const chartWrap = document.getElementById('weekly-bar-chart');
+      chartWrap.innerHTML = renderBarChartSVG(days, state.dailyGoalOz);
+      bindBarChartInteractions(chartWrap, document.getElementById('weekly-chart-callout'), days);
       document.getElementById('weekly-breakdown').innerHTML = renderBreakdownHTML(list, totalOz);
     }
 
@@ -1974,6 +2735,10 @@
       const m = state.monthlyDate.getMonth();
       const prefix = `${y}-${pad2(m + 1)}`;
       document.getElementById('monthly-label').textContent = `${y} 年 ${m + 1} 月`;
+
+      const now = new Date();
+      const isCurrentMonth = y === now.getFullYear() && m === now.getMonth();
+      document.getElementById('monthly-today').style.display = isCurrentMonth ? 'none' : 'inline-flex';
 
       const monthEntries = state.entries.filter(e => e.date.startsWith(prefix));
       const { totalOz, list } = aggregateByBeverage(monthEntries);
@@ -1986,32 +2751,80 @@
         <div class="stat-box"><div class="stat-val">${monthEntries.length} 次</div><div class="stat-lbl">飲用次數</div></div>
       `;
 
+      const dailyMap = new Map();
+      for (const e of monthEntries) {
+        dailyMap.set(e.date, (dailyMap.get(e.date) || 0) + e.volumeOz);
+      }
+
       const dailyTotals = [];
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${prefix}-${pad2(d)}`;
-        const sumOz = monthEntries.filter(e => e.date === dStr).reduce((s, e) => s + e.volumeOz, 0);
-        const showLabel = d === 1 || d % 5 === 0 || d === daysInMonth;
-        dailyTotals.push({ label: showLabel ? `${d}` : '', fullLabel: `${m + 1}/${d}`, sumOz, showVal: false });
+        const sumOz = dailyMap.get(dStr) || 0;
+        const showLabel = d === 1 || (d % 5 === 0 && daysInMonth - d >= 3) || d === daysInMonth;
+        dailyTotals.push({ label: showLabel ? `${d}` : '', fullLabel: `${m + 1}/${d}`, dateStr: dStr, sumOz, showVal: false });
       }
 
-      document.getElementById('monthly-bar-chart').innerHTML = renderBarChartSVG(dailyTotals);
+      const chartWrap = document.getElementById('monthly-bar-chart');
+      chartWrap.innerHTML = renderBarChartSVG(dailyTotals, state.dailyGoalOz);
+      bindBarChartInteractions(chartWrap, document.getElementById('monthly-chart-callout'), dailyTotals);
       document.getElementById('monthly-breakdown').innerHTML = renderBreakdownHTML(list, totalOz);
     }
 
+    function renderColorSwatches() {
+      const wrap = document.getElementById('new-bev-swatches');
+      const colorInp = document.getElementById('new-bev-color');
+      if (!wrap || !colorInp) return;
+      const curColor = colorInp.value.toLowerCase();
+      wrap.innerHTML = SWATCH_PALETTE.map(hex => `
+        <button type="button" class="color-swatch ${hex.toLowerCase() === curColor ? 'selected' : ''}"
+          style="background: ${hex};" data-swatch="${hex}" aria-label="選擇顏色 ${hex}"></button>
+      `).join('');
+
+      wrap.querySelectorAll('[data-swatch]').forEach(btn => {
+        btn.onclick = () => {
+          colorInp.value = btn.dataset.swatch;
+          renderColorSwatches();
+        };
+      });
+    }
+
+    async function moveBeverage(idx, delta) {
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= state.beverages.length) return;
+      const [moved] = state.beverages.splice(idx, 1);
+      state.beverages.splice(targetIdx, 0, moved);
+      for (let i = 0; i < state.beverages.length; i++) {
+        state.beverages[i].order = i;
+        await dbPut('beverages', state.beverages[i]);
+      }
+      renderAll();
+    }
+
     function renderBeveragesAndSettings() {
+      renderColorSwatches();
+
       const bevListEl = document.getElementById('manage-bev-list');
-      bevListEl.innerHTML = state.beverages.map(b => `
+      bevListEl.innerHTML = state.beverages.map((b, idx) => `
         <div class="bev-manage-item">
-          <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
-            <input type="color" class="color-picker-input" value="${b.color}" data-bev-color="${b.id}" aria-label="變更${escapeHtml(b.name)}顏色" />
+          <div class="bev-manage-info">
+            <input type="color" class="color-picker-input" value="${escapeHtml(b.color)}" data-bev-color="${escapeHtml(b.id)}" aria-label="變更${escapeHtml(b.name)}顏色" />
             <span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(b.name)}</span>
           </div>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-secondary btn-sm" data-rename-bev="${b.id}">重新命名</button>
-            <button class="btn btn-danger btn-sm" data-delete-bev="${b.id}">刪除</button>
+          <div class="bev-manage-actions">
+            <button type="button" class="order-btn" data-move-up="${idx}" aria-label="上移${escapeHtml(b.name)}" ${idx === 0 ? 'disabled' : ''}>&#8593;</button>
+            <button type="button" class="order-btn" data-move-down="${idx}" aria-label="下移${escapeHtml(b.name)}" ${idx === state.beverages.length - 1 ? 'disabled' : ''}>&#8595;</button>
+            <button class="btn btn-secondary btn-sm" data-rename-bev="${escapeHtml(b.id)}">重新命名</button>
+            <button class="btn btn-danger btn-sm" data-delete-bev="${escapeHtml(b.id)}">刪除</button>
           </div>
         </div>
       `).join('');
+
+      bevListEl.querySelectorAll('[data-move-up]').forEach(btn => {
+        btn.onclick = () => moveBeverage(Number(btn.dataset.moveUp), -1);
+      });
+      bevListEl.querySelectorAll('[data-move-down]').forEach(btn => {
+        btn.onclick = () => moveBeverage(Number(btn.dataset.moveDown), 1);
+      });
 
       bevListEl.querySelectorAll('[data-bev-color]').forEach(inp => {
         inp.onchange = async () => {
@@ -2034,7 +2847,12 @@
             inputDefault: bev.name,
             confirmText: '儲存'
           });
-          if (!newName) return;
+          if (!newName || newName === bev.name) return;
+          const duplicate = state.beverages.some(b => b.id !== bev.id && b.name.toLowerCase() === newName.toLowerCase());
+          if (duplicate) {
+            showToast('已存在相同名稱的飲品');
+            return;
+          }
           bev.name = newName;
           await dbPut('beverages', bev);
           renderAll();
@@ -2087,6 +2905,21 @@
           renderAll();
         };
       });
+
+      const resetQuickBtn = document.getElementById('btn-reset-quick');
+      if (resetQuickBtn) {
+        const preview = DEFAULT_QUICK_OZ
+          .map(oz => state.unit === 'ml' ? Math.round(oz * ML_PER_OZ) : oz)
+          .join(', ');
+        resetQuickBtn.textContent = `恢復預設按鈕（${preview} ${state.unit}）`;
+      }
+
+      const goalDescEl = document.getElementById('set-goal-desc');
+      if (goalDescEl) {
+        goalDescEl.textContent = state.dailyGoalOz > 0
+          ? `目前目標：${formatVol(state.dailyGoalOz)}（設為 0 可隱藏進度條）`
+          : '目前已隱藏每日目標進度條（點擊設定即可啟用）';
+      }
     }
 
     function renderAll() {
@@ -2103,7 +2936,10 @@
        CSV 備份與還原 (含 UTF-8 BOM 確保 Excel / Numbers 正確顯示繁體中文)
        ========================================================================== */
     function csvEscape(val) {
-      const str = String(val ?? '');
+      let str = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
       if (/[",\n\r]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -2116,14 +2952,19 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function getNextBeverageOrder() {
+      return state.beverages.reduce((max, b) => Math.max(max, Number.isFinite(b.order) ? b.order : -1), -1) + 1;
     }
 
     function exportCSV() {
-      const headers = ['日期', '時間', '飲品名稱', '容量_oz', '容量_ml', '原始輸入數值', '原始單位'];
+      const headers = ['日期', '時間', '飲品名稱', '容量_oz', '容量_ml', '原始輸入數值', '原始單位', '紀錄ID'];
       const rows = [headers.join(',')];
 
       const sorted = [...state.entries].sort((a, b) => a.timestamp - b.timestamp);
@@ -2137,7 +2978,8 @@
           oz,
           ml,
           e.originalVolume ?? oz,
-          csvEscape(e.originalUnit ?? 'oz')
+          csvEscape(e.originalUnit ?? 'oz'),
+          csvEscape(e.id)
         ].join(','));
       }
 
@@ -2146,14 +2988,16 @@
       showToast(`已匯出 ${sorted.length} 筆紀錄至 CSV`);
     }
 
-    function parseCSVLine(line) {
-      const res = [];
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
       let cur = '';
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
         if (inQuotes) {
-          if (ch === '"' && line[i + 1] === '"') {
+          if (ch === '"' && text[i + 1] === '"') {
             cur += '"';
             i++;
           } else if (ch === '"') {
@@ -2165,42 +3009,108 @@
           if (ch === '"') {
             inQuotes = true;
           } else if (ch === ',') {
-            res.push(cur);
+            row.push(cur);
             cur = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            row.push(cur);
+            cur = '';
+            if (row.some(cell => cell.trim().length > 0)) {
+              rows.push(row);
+            }
+            row = [];
           } else {
             cur += ch;
           }
         }
       }
-      res.push(cur);
-      return res;
+
+      row.push(cur);
+      if (row.some(cell => cell.trim().length > 0)) {
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function makeEntryDedupKey(date, time, bevName, volOz) {
+      return `${date}|${normalizeTimeStr(time, '12:00')}|${bevName.trim().toLowerCase()}|${Math.round(volOz * 1000)}`;
     }
 
     async function importCSV(file) {
       try {
         const rawText = await file.text();
         const text = rawText.replace(/^\uFEFF/, '');
-        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) {
+        const rows = parseCSV(text);
+        if (rows.length < 2) {
           showToast('CSV 檔案為空或格式不正確');
           return;
         }
 
+        const existingIds = new Set(state.entries.map(e => e.id));
+        const existingCounts = new Map();
+        for (const e of state.entries) {
+          const key = makeEntryDedupKey(e.date, e.time, getBeverageDisplayName(e), e.volumeOz);
+          existingCounts.set(key, (existingCounts.get(key) || 0) + 1);
+        }
+        const seenCsvCounts = new Map();
+
         let importedCount = 0;
+        let skippedDuplicates = 0;
         let createdBevs = 0;
 
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCSVLine(lines[i]);
+        for (let i = 1; i < rows.length; i++) {
+          const cols = rows[i];
           if (cols.length < 4) continue;
 
-          const date = cols[0].trim();
-          const time = cols[1].trim() || '12:00';
-          const bevName = cols[2].trim() || '其他';
-          const volOz = parseFloat(cols[3]);
-          const origVol = parseFloat(cols[5]) || volOz;
-          const origUnit = (cols[6] || 'oz').trim().toLowerCase() === 'ml' ? 'ml' : 'oz';
+          const date = (cols[0] || '').trim();
+          const rawTime = (cols[1] || '').trim();
+          const time = normalizeTimeStr(rawTime, '12:00');
+          const bevName = (cols[2] || '').trim().replace(/\r?\n/g, ' ') || '其他';
+          const colOz = parseFloat(cols[3]);
+          const colMl = parseFloat(cols[4]);
+          const colOrigVol = parseFloat(cols[5]);
+          const origUnit = (cols[6] || '').trim().toLowerCase() === 'ml' ? 'ml' : 'oz';
+          const colId = (cols[7] || '').trim();
 
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(volOz) || volOz <= 0) continue;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+          const parsedDate = parseDateStr(date);
+          if (formatDateStr(parsedDate) !== date) continue;
+
+          let volOz = NaN;
+          const hasOz = Number.isFinite(colOz) && colOz > 0;
+          const hasMl = Number.isFinite(colMl) && colMl > 0;
+
+          if (hasOz && hasMl) {
+            if (Math.abs(colOz * ML_PER_OZ - colMl) > 1) {
+              const expectedOz = Number.isFinite(colOrigVol)
+                ? (origUnit === 'ml' ? colOrigVol / ML_PER_OZ : colOrigVol)
+                : NaN;
+              const ozUnchanged = Number.isFinite(expectedOz) && Math.abs(colOz - expectedOz) < 0.02;
+              volOz = (origUnit === 'ml' || ozUnchanged) ? toOz(colMl, 'ml') : colOz;
+            } else {
+              volOz = colOz;
+            }
+          } else if (hasOz) {
+            volOz = colOz;
+          } else if (hasMl) {
+            volOz = toOz(colMl, 'ml');
+          }
+
+          if (!Number.isFinite(volOz) || volOz <= 0) continue;
+
+          const dedupKey = makeEntryDedupKey(date, time, bevName, volOz);
+          const seenSoFar = seenCsvCounts.get(dedupKey) || 0;
+          const existingCount = existingCounts.get(dedupKey) || 0;
+          seenCsvCounts.set(dedupKey, seenSoFar + 1);
+
+          if ((colId && existingIds.has(colId)) || (!colId && seenSoFar < existingCount)) {
+            skippedDuplicates++;
+            continue;
+          }
+
+          const origVol = Number.isFinite(colOrigVol) && colOrigVol > 0
+            ? colOrigVol
+            : (origUnit === 'ml' ? Math.round(volOz * ML_PER_OZ * 100) / 100 : Math.round(volOz * 1000) / 1000);
 
           let bev = state.beverages.find(b => b.name.toLowerCase() === bevName.toLowerCase());
           if (!bev) {
@@ -2208,15 +3118,16 @@
               id: generateId('bev'),
               name: bevName,
               color: PASTEL_PALETTE[state.beverages.length % PASTEL_PALETTE.length],
-              order: state.beverages.length
+              order: getNextBeverageOrder()
             };
             await dbPut('beverages', bev);
             state.beverages.push(bev);
             createdBevs++;
           }
 
+          const entryId = colId && !existingIds.has(colId) ? colId : generateId('ent');
           const entry = {
-            id: generateId('ent'),
+            id: entryId,
             beverageId: bev.id,
             beverageName: bev.name,
             volumeOz: volOz,
@@ -2224,79 +3135,284 @@
             originalUnit: origUnit,
             date,
             time,
-            timestamp: new Date(`${date}T${time}:00`).getTime() || Date.now()
+            timestamp: buildTimestamp(date, rawTime || time)
           };
 
           await dbPut('entries', entry);
           state.entries.push(entry);
+          existingIds.add(entryId);
+          existingCounts.set(dedupKey, (existingCounts.get(dedupKey) || 0) + 1);
           importedCount++;
         }
 
         state.entries.sort((a, b) => b.timestamp - a.timestamp);
         renderAll();
-        showToast(`已成功匯入 ${importedCount} 筆紀錄${createdBevs ? `（並新增 ${createdBevs} 種飲品）` : ''}`);
+
+        if (importedCount === 0 && skippedDuplicates > 0) {
+          showToast(`所有紀錄皆已存在（已略過 ${skippedDuplicates} 筆重複）`);
+        } else {
+          const notes = [];
+          if (skippedDuplicates > 0) notes.push(`略過 ${skippedDuplicates} 筆重複`);
+          if (createdBevs > 0) notes.push(`新增 ${createdBevs} 種飲品`);
+          showToast(`已成功匯入 ${importedCount} 筆紀錄${notes.length ? `（${notes.join('，')}）` : ''}`);
+        }
       } catch (err) {
         console.error(err);
         showToast('匯入 CSV 失敗，請檢查檔案格式');
       }
     }
 
+    function exportJSON() {
+      const payload = {
+        app: 'DailyDrinkTracker',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: {
+          unit: state.unit,
+          theme: state.theme,
+          dailyGoalOz: state.dailyGoalOz,
+          quickAddOz: state.quickAddOz
+        },
+        beverages: state.beverages,
+        entries: [...state.entries].sort((a, b) => a.timestamp - b.timestamp)
+      };
+      downloadFile(
+        `我的飲品紀錄-完整備份-${getTodayStr()}.json`,
+        JSON.stringify(payload, null, 2),
+        'application/json;charset=utf-8;'
+      );
+      showToast(`已匯出完整 JSON 備份（${payload.entries.length} 筆紀錄）`);
+    }
+
+    async function importJSON(file) {
+      try {
+        const rawText = await file.text();
+        const data = JSON.parse(rawText);
+        if (!data || typeof data !== 'object' || !Array.isArray(data.entries)) {
+          showToast('JSON 備份格式不正確');
+          return;
+        }
+
+        const validBevs = Array.isArray(data.beverages)
+          ? data.beverages
+              .filter(b => b && typeof b.id === 'string' && typeof b.name === 'string' && b.name.trim())
+              .map((b, idx) => ({
+                id: b.id,
+                name: b.name.trim(),
+                color: typeof b.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : PASTEL_PALETTE[idx % PASTEL_PALETTE.length],
+                order: Number.isFinite(b.order) ? b.order : idx
+              }))
+          : [];
+
+        const validEntries = data.entries
+          .filter(e => e && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number.isFinite(Number(e.volumeOz)) && Number(e.volumeOz) > 0)
+          .map(e => {
+            const time = normalizeTimeStr(e.time, '12:00');
+            const volOz = Number(e.volumeOz);
+            const origUnit = e.originalUnit === 'ml' ? 'ml' : 'oz';
+            const origVol = Number.isFinite(Number(e.originalVolume)) && Number(e.originalVolume) > 0
+              ? Number(e.originalVolume)
+              : (origUnit === 'ml' ? Math.round(volOz * ML_PER_OZ) : Math.round(volOz * 100) / 100);
+            return {
+              id: typeof e.id === 'string' && e.id.trim() ? e.id.trim() : generateId('ent'),
+              beverageId: typeof e.beverageId === 'string' ? e.beverageId : 'bev-other',
+              beverageName: typeof e.beverageName === 'string' && e.beverageName.trim() ? e.beverageName.trim() : '其他',
+              volumeOz: volOz,
+              originalVolume: origVol,
+              originalUnit: origUnit,
+              date: e.date,
+              time,
+              timestamp: Number.isFinite(Number(e.timestamp)) ? Number(e.timestamp) : buildTimestamp(e.date, time)
+            };
+          });
+
+        const ok = await openDialog({
+          title: '從 JSON 完整還原',
+          message: `偵測到 ${validEntries.length} 筆紀錄${validBevs.length ? `與 ${validBevs.length} 種飲品` : ''}。還原將會覆蓋目前裝置上的所有紀錄與設定，確定要繼續嗎？`,
+          confirmText: '覆蓋並還原',
+          danger: true
+        });
+        if (!ok) return;
+
+        if (validBevs.length > 0) {
+          await dbClear('beverages');
+          for (const b of validBevs) {
+            await dbPut('beverages', b);
+          }
+          state.beverages = validBevs.sort((a, b) => a.order - b.order);
+          if (!state.beverages.some(b => b.id === state.selectedBevId)) {
+            state.selectedBevId = state.beverages[0].id;
+          }
+        }
+
+        await dbClear('entries');
+        for (const e of validEntries) {
+          await dbPut('entries', e);
+        }
+        state.entries = validEntries.sort((a, b) => b.timestamp - a.timestamp);
+
+        if (data.settings && typeof data.settings === 'object') {
+          if (data.settings.unit === 'oz' || data.settings.unit === 'ml') {
+            state.unit = data.settings.unit;
+            state.modalUnit = state.unit;
+            await saveSetting('unit', state.unit);
+          }
+          if (['system', 'light', 'dark'].includes(data.settings.theme)) {
+            state.theme = data.settings.theme;
+            await saveSetting('theme', state.theme);
+          }
+          if (typeof data.settings.dailyGoalOz === 'number' && Number.isFinite(data.settings.dailyGoalOz) && data.settings.dailyGoalOz >= 0 && data.settings.dailyGoalOz <= MAX_VOLUME_OZ) {
+            state.dailyGoalOz = data.settings.dailyGoalOz;
+            await saveSetting('dailyGoalOz', state.dailyGoalOz);
+          }
+          if (Array.isArray(data.settings.quickAddOz)) {
+            const validQuick = data.settings.quickAddOz.filter(v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= MAX_VOLUME_OZ);
+            if (validQuick.length > 0) {
+              state.quickAddOz = validQuick.sort((a, b) => a - b);
+              await saveSetting('quickAddOz', state.quickAddOz);
+            }
+          }
+        }
+
+        renderAll();
+        showToast(`已成功從 JSON 還原 ${validEntries.length} 筆紀錄`);
+      } catch (err) {
+        console.error(err);
+        showToast('匯入 JSON 失敗，請確認檔案未損毀');
+      }
+    }
+
+    async function clearAllEntries() {
+      if (state.entries.length === 0) {
+        showToast('目前沒有任何飲品紀錄可清除');
+        return;
+      }
+      const prevCount = state.entries.length;
+      const ok = await openDialog({
+        title: '清除所有飲品紀錄',
+        message: `確定要永久刪除全部 ${prevCount} 筆飲品紀錄嗎？此動作無法復原，您的自訂飲品與設定會保留。`,
+        confirmText: '全部清除',
+        danger: true
+      });
+      if (!ok) return;
+
+      await dbClear('entries');
+      state.entries = [];
+      renderAll();
+      showToast(`已清除全部 ${prevCount} 筆飲品紀錄`);
+    }
+
     /* ==========================================================================
-       PWA 動態 Manifest 與獨立檔案下載 (manifest.json / sw.js)
+       PWA 設定與獨立檔案下載 (manifest.json / sw.js)
        ========================================================================== */
     const MANIFEST_OBJ = {
       name: '我的飲品紀錄',
       short_name: '飲品紀錄',
       description: '簡約好用的每日液體與飲品實際容量紀錄工具',
       start_url: './index.html',
+      scope: './',
       display: 'standalone',
-      background_color: '#FFFFFF',
+      background_color: '#F2F2F7',
       theme_color: '#007AFF',
       lang: 'zh-Hant',
       icons: [
         {
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23007AFF'/%3E%3Cpath d='M256 96 C256 96 144 224 144 304 C144 366 194 416 256 416 C318 416 368 366 368 304 C368 224 256 96 256 96 Z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+          src: './icon-192.png',
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any'
+        },
+        {
+          src: './icon-512.png',
           sizes: '512x512',
-          type: 'image/svg+xml',
-          purpose: 'any maskable'
+          type: 'image/png',
+          purpose: 'any'
+        },
+        {
+          src: './icon-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable'
         }
       ]
     };
 
-    const SW_SCRIPT = `const CACHE_NAME = 'my-drink-tracker-zh-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+    const SW_SCRIPT = `const CACHE_NAME = 'my-drink-tracker-zh-v2';
+const PRECACHE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(PRECACHE_ASSETS.map((url) => cache.add(url)))
+    )
+  );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isNavigation =
+    req.mode === 'navigate' ||
+    req.destination === 'document' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  if (isNavigation) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
   );
 });
 `;
 
     function setupPWA() {
-      try {
-        const blob = new Blob([JSON.stringify(MANIFEST_OBJ, null, 2)], { type: 'application/manifest+json' });
-        document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
-      } catch (e) {}
-
-      if ('serviceWorker' in navigator) {
-        try {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        } catch (e) {}
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     }
 
@@ -2307,18 +3423,60 @@ self.addEventListener('fetch', (e) => {
       state.activeTab = tabName;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${tabName}`).classList.add('active');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isActive = b.dataset.tab === tabName;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', String(isActive));
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchHistorySubTab(subTab) {
       state.activeHistTab = subTab;
-      document.querySelectorAll('[data-hist-tab]').forEach(b => b.classList.toggle('active', b.dataset.histTab === subTab));
+      document.querySelectorAll('[data-hist-tab]').forEach(b => {
+        const isActive = b.dataset.histTab === subTab;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', String(isActive));
+      });
       document.querySelectorAll('.hist-subview').forEach(v => v.style.display = 'none');
       document.getElementById(`hist-${subTab}`).style.display = 'block';
       renderHistoryCalendarAndDaily();
       renderHistoryWeekly();
       renderHistoryMonthly();
+    }
+
+    function convertInputVolume(inputEl, fromUnit, toUnit) {
+      if (!inputEl || fromUnit === toUnit) return;
+      const val = parseFloat(inputEl.value);
+      if (!Number.isFinite(val) || val <= 0) return;
+      const oz = toOz(val, fromUnit);
+      const converted = toUnit === 'ml'
+        ? Math.round(fromOz(oz, 'ml'))
+        : Math.round(oz * 100) / 100;
+      inputEl.value = converted;
+    }
+
+    function checkDateRollover() {
+      const newToday = getTodayStr();
+      if (newToday === state.lastKnownToday) return;
+      const prevToday = state.lastKnownToday;
+      const prevDate = parseDateStr(prevToday);
+      const now = new Date();
+      state.lastKnownToday = newToday;
+
+      if (state.dailyDate === prevToday) {
+        state.dailyDate = newToday;
+      }
+      if (state.calDate.getFullYear() === prevDate.getFullYear() && state.calDate.getMonth() === prevDate.getMonth()) {
+        state.calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      if (formatDateStr(state.weeklyStartDate) === formatDateStr(getStartOfWeek(prevDate))) {
+        state.weeklyStartDate = getStartOfWeek(now);
+      }
+      if (state.monthlyDate.getFullYear() === prevDate.getFullYear() && state.monthlyDate.getMonth() === prevDate.getMonth()) {
+        state.monthlyDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      renderAll();
     }
 
     function wireEvents() {
@@ -2338,43 +3496,90 @@ self.addEventListener('fetch', (e) => {
       });
 
       // 新增飲品彈出視窗
-      document.getElementById('btn-open-add-modal').onclick = openAddEntryModal;
-      document.getElementById('btn-close-add-modal').onclick = () => document.getElementById('add-entry-modal').classList.remove('open');
-      document.getElementById('btn-cancel-add').onclick = () => document.getElementById('add-entry-modal').classList.remove('open');
-      document.getElementById('add-unit-oz').onclick = () => {
-        state.modalUnit = 'oz';
-        renderUnitToggles();
-        renderQuickButtons();
-      };
-      document.getElementById('add-unit-ml').onclick = () => {
-        state.modalUnit = 'ml';
-        renderUnitToggles();
-        renderQuickButtons();
-      };
-      document.getElementById('btn-confirm-add').onclick = async () => {
+      const addModal = document.getElementById('add-entry-modal');
+      const addVolInput = document.getElementById('add-volume');
+      const submitAddEntry = async () => {
         const ok = await addDrinkEntry({
           beverageId: state.selectedBevId,
-          volume: document.getElementById('add-volume').value,
+          volume: addVolInput.value,
           unit: state.modalUnit,
           date: document.getElementById('add-date').value,
           time: document.getElementById('add-time').value
         });
         if (ok) {
-          document.getElementById('add-entry-modal').classList.remove('open');
+          closeModal('add-entry-modal');
+        }
+      };
+
+      document.getElementById('btn-open-add-modal').onclick = openAddEntryModal;
+      document.getElementById('btn-close-add-modal').onclick = () => closeModal('add-entry-modal');
+      document.getElementById('btn-cancel-add').onclick = () => closeModal('add-entry-modal');
+      addModal.onclick = (e) => {
+        if (e.target === addModal) closeModal('add-entry-modal');
+      };
+      document.getElementById('add-unit-oz').onclick = () => {
+        const prevUnit = state.modalUnit;
+        state.modalUnit = 'oz';
+        convertInputVolume(addVolInput, prevUnit, 'oz');
+        renderUnitToggles();
+        renderQuickButtons();
+      };
+      document.getElementById('add-unit-ml').onclick = () => {
+        const prevUnit = state.modalUnit;
+        state.modalUnit = 'ml';
+        convertInputVolume(addVolInput, prevUnit, 'ml');
+        renderUnitToggles();
+        renderQuickButtons();
+      };
+      document.getElementById('btn-confirm-add').onclick = submitAddEntry;
+      addVolInput.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitAddEntry();
         }
       };
 
       // 編輯彈出視窗
-      document.getElementById('btn-close-edit-modal').onclick = () => document.getElementById('edit-entry-modal').classList.remove('open');
-      document.getElementById('btn-cancel-edit').onclick = () => document.getElementById('edit-entry-modal').classList.remove('open');
+      const editModal = document.getElementById('edit-entry-modal');
+      const editVolInput = document.getElementById('edit-entry-vol');
+      const editUnitSel = document.getElementById('edit-entry-unit');
+      document.getElementById('btn-close-edit-modal').onclick = () => closeModal('edit-entry-modal');
+      document.getElementById('btn-cancel-edit').onclick = () => closeModal('edit-entry-modal');
+      editModal.onclick = (e) => {
+        if (e.target === editModal) closeModal('edit-entry-modal');
+      };
+      editUnitSel.onchange = () => {
+        const prevUnit = editUnitSel.dataset.prevUnit || state.unit;
+        const nextUnit = editUnitSel.value;
+        convertInputVolume(editVolInput, prevUnit, nextUnit);
+        editUnitSel.dataset.prevUnit = nextUnit;
+      };
       document.getElementById('btn-confirm-edit').onclick = saveEditedEntry;
+      editVolInput.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveEditedEntry();
+        }
+      };
+
+      // Escape 關閉最上層彈出視窗
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (activeDialogCleanup) {
+          activeDialogCleanup(null);
+        } else if (editModal.classList.contains('open')) {
+          closeModal('edit-entry-modal');
+        } else if (addModal.classList.contains('open')) {
+          closeModal('add-entry-modal');
+        }
+      });
 
       // 歷史紀錄子分頁
       document.querySelectorAll('[data-hist-tab]').forEach(btn => {
         btn.onclick = () => switchHistorySubTab(btn.dataset.histTab);
       });
 
-      // 日曆月份切換
+      // 日曆月份切換與回到今天
       document.getElementById('cal-prev').onclick = () => {
         state.calDate = new Date(state.calDate.getFullYear(), state.calDate.getMonth() - 1, 1);
         renderHistoryCalendarAndDaily();
@@ -2383,18 +3588,32 @@ self.addEventListener('fetch', (e) => {
         state.calDate = new Date(state.calDate.getFullYear(), state.calDate.getMonth() + 1, 1);
         renderHistoryCalendarAndDaily();
       };
+      document.getElementById('cal-today').onclick = () => {
+        const now = new Date();
+        state.calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        state.dailyDate = getTodayStr();
+        renderHistoryCalendarAndDaily();
+      };
 
-      // 週摘要切換
+      // 週摘要切換與回到本週
       document.getElementById('weekly-prev').onclick = () => {
-        state.weeklyStartDate.setDate(state.weeklyStartDate.getDate() - 7);
+        const d = new Date(state.weeklyStartDate);
+        d.setDate(d.getDate() - 7);
+        state.weeklyStartDate = d;
         renderHistoryWeekly();
       };
       document.getElementById('weekly-next').onclick = () => {
-        state.weeklyStartDate.setDate(state.weeklyStartDate.getDate() + 7);
+        const d = new Date(state.weeklyStartDate);
+        d.setDate(d.getDate() + 7);
+        state.weeklyStartDate = d;
+        renderHistoryWeekly();
+      };
+      document.getElementById('weekly-today').onclick = () => {
+        state.weeklyStartDate = getStartOfWeek(new Date());
         renderHistoryWeekly();
       };
 
-      // 月摘要切換
+      // 月摘要切換與回到本月
       document.getElementById('monthly-prev').onclick = () => {
         state.monthlyDate = new Date(state.monthlyDate.getFullYear(), state.monthlyDate.getMonth() - 1, 1);
         renderHistoryMonthly();
@@ -2403,8 +3622,13 @@ self.addEventListener('fetch', (e) => {
         state.monthlyDate = new Date(state.monthlyDate.getFullYear(), state.monthlyDate.getMonth() + 1, 1);
         renderHistoryMonthly();
       };
+      document.getElementById('monthly-today').onclick = () => {
+        const now = new Date();
+        state.monthlyDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        renderHistoryMonthly();
+      };
 
-      // 外觀主題切換
+      // 外觀主題切換與系統深淺色即時同步
       document.querySelectorAll('[data-theme-opt]').forEach(btn => {
         btn.onclick = async () => {
           state.theme = btn.dataset.themeOpt;
@@ -2412,46 +3636,85 @@ self.addEventListener('fetch', (e) => {
           applyTheme();
         };
       });
+      const darkMediaQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      if (darkMediaQuery) {
+        const onSchemeChange = () => {
+          if (state.theme === 'system') applyTheme();
+        };
+        if (darkMediaQuery.addEventListener) {
+          darkMediaQuery.addEventListener('change', onSchemeChange);
+        } else if (darkMediaQuery.addListener) {
+          darkMediaQuery.addListener(onSchemeChange);
+        }
+      }
 
       // 新增自訂飲品
-      document.getElementById('btn-add-bev').onclick = async () => {
-        const nameInp = document.getElementById('new-bev-name');
+      const newBevNameInp = document.getElementById('new-bev-name');
+      const submitNewBeverage = async () => {
         const colorInp = document.getElementById('new-bev-color');
-        const name = nameInp.value.trim();
+        const name = newBevNameInp.value.trim();
         if (!name) {
           showToast('請輸入飲品名稱');
+          return;
+        }
+        if (state.beverages.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+          showToast('已存在相同名稱的飲品');
           return;
         }
         const bev = {
           id: generateId('bev'),
           name,
           color: colorInp.value,
-          order: state.beverages.length
+          order: getNextBeverageOrder()
         };
         await dbPut('beverages', bev);
         state.beverages.push(bev);
-        nameInp.value = '';
+        newBevNameInp.value = '';
         renderAll();
         showToast(`已新增飲品「${name}」`);
       };
+      document.getElementById('btn-add-bev').onclick = submitNewBeverage;
+      newBevNameInp.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitNewBeverage();
+        }
+      };
 
       // 新增／重設快速容量按鈕
-      document.getElementById('btn-add-quick').onclick = async () => {
-        const inp = document.getElementById('new-quick-val');
-        const val = parseFloat(inp.value);
-        if (isNaN(val) || val <= 0) {
+      const newQuickInp = document.getElementById('new-quick-val');
+      const submitNewQuick = async () => {
+        const val = parseFloat(newQuickInp.value);
+        if (!Number.isFinite(val) || val <= 0) {
           showToast('請輸入有效的正數容量');
           return;
         }
         const ozVal = Math.round(toOz(val, state.unit) * 100) / 100;
-        if (!state.quickAddOz.includes(ozVal)) {
-          state.quickAddOz.push(ozVal);
-          state.quickAddOz.sort((a, b) => a - b);
-          await saveSetting('quickAddOz', state.quickAddOz);
-          renderAll();
-          showToast(`已新增 ${formatVol(ozVal)} 快速按鈕`);
+        if (ozVal <= 0 || ozVal > MAX_VOLUME_OZ) {
+          showToast(`容量需介於 0 與 ${formatVol(MAX_VOLUME_OZ)} 之間`);
+          return;
         }
-        inp.value = '';
+        const isDuplicateQuick = state.quickAddOz.some(existing =>
+          Math.abs(existing - ozVal) < 0.02 || formatVol(existing, state.unit) === formatVol(ozVal, state.unit)
+        );
+        if (isDuplicateQuick) {
+          showToast('此快速容量按鈕已存在');
+          newQuickInp.value = '';
+          return;
+        }
+        state.quickAddOz.push(ozVal);
+        state.quickAddOz.sort((a, b) => a - b);
+        await saveSetting('quickAddOz', state.quickAddOz);
+        renderAll();
+        showToast(`已新增 ${formatVol(ozVal)} 快速按鈕`);
+        newQuickInp.value = '';
+      };
+      document.getElementById('btn-add-quick').onclick = submitNewQuick;
+      newQuickInp.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitNewQuick();
+        }
       };
 
       document.getElementById('btn-reset-quick').onclick = async () => {
@@ -2461,7 +3724,7 @@ self.addEventListener('fetch', (e) => {
         showToast('已恢復預設快速容量按鈕');
       };
 
-      // CSV 匯出與匯入
+      // CSV 與 JSON 匯出／匯入
       document.getElementById('btn-export-csv').onclick = exportCSV;
       document.getElementById('btn-import-csv').onclick = () => {
         document.getElementById('csv-file-input').click();
@@ -2472,6 +3735,22 @@ self.addEventListener('fetch', (e) => {
         e.target.value = '';
       };
 
+      document.getElementById('btn-export-json').onclick = exportJSON;
+      document.getElementById('btn-import-json').onclick = () => {
+        document.getElementById('json-file-input').click();
+      };
+      document.getElementById('json-file-input').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) importJSON(file);
+        e.target.value = '';
+      };
+
+      // 每日飲水目標調整、色票即時同步與清除紀錄
+      document.getElementById('btn-edit-goal-dash').onclick = promptEditDailyGoal;
+      document.getElementById('btn-edit-goal-settings').onclick = promptEditDailyGoal;
+      document.getElementById('new-bev-color').oninput = renderColorSwatches;
+      document.getElementById('btn-clear-entries').onclick = clearAllEntries;
+
       // 下載獨立 PWA 檔案
       document.getElementById('btn-dl-manifest').onclick = () => {
         downloadFile('manifest.json', JSON.stringify(MANIFEST_OBJ, null, 2), 'application/json');
@@ -2481,6 +3760,13 @@ self.addEventListener('fetch', (e) => {
         downloadFile('sw.js', SW_SCRIPT, 'application/javascript');
         showToast('已下載 sw.js');
       };
+
+      // 跨日自動更新（避免隔夜喚醒 PWA 顯示舊日期）
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkDateRollover();
+      });
+      window.addEventListener('focus', checkDateRollover);
+      setInterval(checkDateRollover, 60000);
     }
 
     async function initApp() {
@@ -2489,6 +3775,9 @@ self.addEventListener('fetch', (e) => {
         wireEvents();
         renderAll();
         setupPWA();
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
       } catch (err) {
         console.error('初始化失敗:', err);
         showToast('載入本地資料庫時發生錯誤');
